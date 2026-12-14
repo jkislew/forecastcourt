@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ForecastCourt — prediction markets, resolved by consensus</title>
+<style>body{font-family:system-ui;margin:0;background:#0b0b18;color:#f4f4ff}main{max-width:960px;margin:auto;padding:32px}h1{font-size:48px}.card{background:#17172e;border:1px solid #33335c;border-radius:16px;padding:20px;margin:16px 0}input,textarea{width:100%;padding:10px;margin:6px 0 14px;border-radius:8px;border:1px solid #444;background:#0f0f22;color:#fff;box-sizing:border-box}button{background:#110fff;color:#fff;border:0;padding:12px 18px;border-radius:10px;cursor:pointer;margin-right:8px}a{color:#00f0be}pre{white-space:pre-wrap;word-break:break-word}</style></head>
+<body><main><img src="logo.png" width="96" alt="ForecastCourt logo"><h1>ForecastCourt</h1>
+<p>Prediction markets should not resolve on one person's say-so. ForecastCourt registers a market question with weighted resolution criteria, anyone submits public evidence, and GenLayer validators independently fetch that evidence and reach consensus. A deterministic gate returns RESOLVED_YES, NEEDS_REVIEW, RESOLVED_NO, or INCOMPLETE.</p>
+<div class="card"><h2>Live contract</h2><p id="status">Loading StudioNet state…</p><pre id="state"></pre>
+<p><a id="explorer" target="_blank">Explorer</a> · <a href="https://github.com/jkislew/forecastcourt" target="_blank">GitHub</a></p>
+<button id="connect">Connect wallet</button><span id="wallet"></span></div>
+<div class="card"><h2>1. Register market</h2>
+<label>Question<input id="question" value="Will the demo event happen before the deadline?"></label>
+<label>Resolution criteria JSON<textarea id="criteria" rows="5">[{"text":"Official source confirms the event happened","weight_bps":4000},{"text":"Event occurred before the market deadline","weight_bps":3000},{"text":"Result matches the market rules exactly","weight_bps":3000}]</textarea></label>
+<button id="register">Register market</button></div>
+<div class="card"><h2>2. Submit + resolve claim</h2>
+<label>Market ID<input id="mid" value="1"></label>
+<label>Claim title<input id="ctitle" value="Event happened"></label>
+<label>Summary<textarea id="csummary">Official result confirms the event happened before the deadline.</textarea></label>
+<label>Evidence URLs (one per line)<textarea id="evidence" rows="3">https://github.com/jkislew/forecastcourt</textarea></label>
+<button id="submit">Submit claim</button>
+<label>Claim ID<input id="cid" value="1"></label>
+<button id="resolve">Resolve by consensus</button><button id="read">Read verdict</button>
+<pre id="out"></pre></div>
+<p>ForecastCourt custodies no funds and does not replace a market's own rules or dispute process.</p></main>
+<script type="module">
+const CONTRACT="__CONTRACT__";
+document.getElementById('explorer').href="https://explorer-studio.genlayer.com/address/"+CONTRACT;
+const {createClient,chains}=await import("https://esm.sh/genlayer-js@2.2.0");
+let read=createClient({chain:chains.studionet}), write=null, account=null;
+const out=document.getElementById('out');
+async function refresh(){try{let c=await read.readContract({address:CONTRACT,functionName:"get_counts",args:[]});
+let m=await read.readContract({address:CONTRACT,functionName:"get_market",args:[1n]});
+document.getElementById('status').textContent="Live on StudioNet · "+CONTRACT;
+document.getElementById('state').textContent=JSON.stringify({counts:c,seed_market:m},null,2);}catch(e){document.getElementById('status').textContent="Live read unavailable: "+e.message}}
+refresh();
+document.getElementById('connect').onclick=async()=>{let a=await window.ethereum.request({method:"eth_requestAccounts"});account=a[0];
+write=createClient({chain:chains.studionet,account,provider:window.ethereum});await write.connect("studionet");
+document.getElementById('wallet').textContent=account;};
+async function send(fn,args){if(!write){out.textContent="Connect wallet first.";return}
+out.textContent="Sending "+fn+"…";let est=await write.estimateTransactionFeesForWrite({address:CONTRACT,functionName:fn,args});let h=await write.writeContract({address:CONTRACT,functionName:fn,args,value:0n,fees:{distribution:est.distribution,feeValue:est.feeValue}});
+out.textContent="Tx "+h+"\nWaiting…";let r=await write.waitForTransactionReceipt({hash:h});out.textContent="Tx "+h+"\n"+JSON.stringify(r,null,2).slice(0,3000);refresh();}
+document.getElementById('register').onclick=()=>send("register_market",[question.value,criteria.value,80n,55n]);
+document.getElementById('submit').onclick=()=>send("submit_claim",[BigInt(mid.value),ctitle.value,csummary.value,JSON.stringify(evidence.value.split(/\n+/).filter(Boolean))]);
+document.getElementById('resolve').onclick=()=>send("resolve_claim",[BigInt(cid.value)]);
+document.getElementById('read').onclick=async()=>{out.textContent=JSON.stringify(await read.readContract({address:CONTRACT,functionName:"get_verdict",args:[BigInt(cid.value)]}),null,2)};
+</script></body></html>
