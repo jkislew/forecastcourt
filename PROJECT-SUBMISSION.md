@@ -25,5 +25,5 @@ Seed market #1 (Will the demo event happen before the deadline?) is visible on l
 ## Links
 - Website: https://jkislew.github.io/forecastcourt/
 - GitHub / Evidence: https://github.com/jkislew/forecastcourt
-- Contract: https://explorer-studio.genlayer.com/address/__CONTRACT__
+- Contract: https://explorer-studio.genlayer.com/address/0x1eC3Bfa14E75bCbCaA64FdfA96945436642eAa58
 - Demo video: optional, leave empty

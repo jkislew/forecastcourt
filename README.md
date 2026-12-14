@@ -25,8 +25,8 @@ rules or dispute process.
 ## Live
 
 - App: https://jkislew.github.io/forecastcourt/
-- Contract (StudioNet): see `artifacts/deploy.json`
-- Explorer: https://explorer-studio.genlayer.com/address/__CONTRACT__
+- Contract (StudioNet): `0x1eC3Bfa14E75bCbCaA64FdfA96945436642eAa58`
+- Explorer: https://explorer-studio.genlayer.com/address/0x1eC3Bfa14E75bCbCaA64FdfA96945436642eAa58
 
 ## How to use
 
